@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Gerenciar Convidados - Convite Esteveny</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(135deg, #f5f0e8 0%, #e8e0d0 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 12px 0;
+        }
+        .navbar-brand { color: white !important; font-size: 1.3rem; font-weight: 700; }
+        .navbar-brand i { color: #e94560; margin-right: 8px; }
+        .container-custom { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 10px 20px;
+            border-radius: 12px;
+            color: #374151;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-number { font-size: 1.5rem; font-weight: 700; }
+        .stat-label { font-size: 0.7rem; color: #6c757d; }
+        .card-modern {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .form-control-custom {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        .form-control-custom:focus { border-color: #e94560; outline: none; }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #e94560 0%, #533483 100%);
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+        }
+        .guest-item {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid #f0f0f0;
+        }
+        .guest-name { font-weight: 700; font-size: 1rem; }
+        .guest-code {
+            font-family: monospace;
+            font-size: 0.75rem;
+            background: #f3f4f6;
+            padding: 4px 8px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        .guest-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .guest-status.confirmed { background: #d1fae5; color: #059669; }
+        .guest-status.pending { background: #fef3c7; color: #d97706; }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-copy { background: #3b82f6; color: white; }
+        .btn-delete { background: #ef4444; color: white; }
+        .btn-view { background: #17a2b8; color: white; }
+        .search-box {
+            width: 100%;
+            padding: 10px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            margin-bottom: 16px;
+        }
+        .empty-state { text-align: center; padding: 40px 20px; background: white; border-radius: 20px; }
+        
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .container-custom { padding: 15px; }
+        }
+        @media (max-width: 480px) {
+            .container-custom { padding: 12px; }
+            .stat-number { font-size: 1.2rem; }
+            .action-buttons { gap: 6px; }
+            .action-btn { padding: 5px 10px; font-size: 0.65rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html"><i class="fas fa-envelope-open-text"></i> Convite Esteveny</a>
+        </div>
+    </nav>
+
+    <div class="container-custom">
+        <a href="events.html" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar para Eventos</a>
+        <div id="eventHeader"></div>
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="card-modern">
+            <h5 class="mb-3"><i class="fas fa-user-plus" style="color: #e94560;"></i> Adicionar Convidado</h5>
+            <form id="addGuestForm">
+                <input type="text" id="guestName" class="form-control-custom" placeholder="Nome completo *" required>
+                <input type="email" id="guestEmail" class="form-control-custom" placeholder="E-mail (opcional)">
+                <input type="tel" id="guestPhone" class="form-control-custom" placeholder="WhatsApp: 923456789">
+                <button type="submit" class="btn-primary-custom"><i class="fas fa-save"></i> Adicionar Convidado</button>
+            </form>
+        </div>
+
+        <div class="card-modern">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h5 class="m-0"><i class="fas fa-list"></i> Convidados</h5>
+                <input type="text" id="searchInput" class="search-box" style="width: 150px; margin: 0;" placeholder="🔍 Buscar">
+            </div>
+            <div id="guestsList"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html';
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = parseInt(urlParams.get('event_id'));
+        
+        function loadEventAndGuests() {
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const event = events.find(e => e.id === eventId);
+            if (!event) { window.location.href = 'events.html'; return; }
+            
+            document.getElementById('eventHeader').innerHTML = `
+                <h2>🎉 ${escapeHtml(event.title)}</h2>
+                <p class="text-muted"><i class="fas fa-calendar"></i> ${new Date(event.event_date).toLocaleDateString()} às ${event.event_time} • <i class="fas fa-map-marker-alt"></i> ${escapeHtml(event.location)}</p>
+            `;
+            loadGuests();
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        function loadGuests() {
+            const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+            const eventGuests = guests.filter(g => g.event_id === eventId);
+            const confirmed = eventGuests.filter(g => g.status === 'confirmed').length;
+            const pending = eventGuests.filter(g => g.status === 'pending').length;
+            
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card" onclick="window.location.href='verify.html?event_id=${eventId}'"><div class="stat-number" style="color:#e94560">${eventGuests.length}</div><div class="stat-label">Total</div></div>
+                <div class="stat-card"><div class="stat-number" style="color:#28a745">${confirmed}</div><div class="stat-label">Confirmados</div></div>
+                <div class="stat-card"><div class="stat-number" style="color:#ffc107">${pending}</div><div class="stat-label">Pendentes</div></div>
+                <div class="stat-card" onclick="window.location.href='verify.html?event_id=${eventId}'"><div class="stat-number"><i class="fas fa-qrcode"></i></div><div class="stat-label">Verificar</div></div>
+            `;
+            
+            if (eventGuests.length === 0) {
+                document.getElementById('guestsList').innerHTML = '<div class="empty-state"><i class="fas fa-users fa-3x mb-3"></i><p>Nenhum convidado adicionado ainda</p></div>';
+                return;
+            }
+            
+            let guestsHtml = '';
+            for (const guest of eventGuests) {
+                guestsHtml += `
+                    <div class="guest-item" data-name="${guest.name.toLowerCase()}" data-code="${guest.invitation_code}">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap">
+                            <div>
+                                <div class="guest-name">${escapeHtml(guest.name)}</div>
+                                <div class="mt-1"><span class="guest-code">${guest.invitation_code}</span></div>
+                                ${guest.phone ? `<div class="mt-1 small"><i class="fab fa-whatsapp text-success"></i> ${guest.phone}</div>` : ''}
+                            </div>
+                            <div><span class="guest-status ${guest.status}">${guest.status === 'confirmed' ? '✅ Confirmado' : '⏳ Pendente'}</span></div>
+                        </div>
+                        <div class="action-buttons">
+                            <a href="#" class="action-btn btn-whatsapp" onclick="sendWhatsApp('${guest.name.replace(/'/g, "\\'")}', '${guest.invitation_code}', '${guest.phone || ''}'); return false;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                            <a href="validate.html?code=${guest.invitation_code}" class="action-btn btn-view" target="_blank"><i class="fas fa-eye"></i> Ver Convite</a>
+                            <button class="action-btn btn-copy" onclick="copyCode('${guest.invitation_code}')"><i class="fas fa-copy"></i> Copiar</button>
+                            <button class="action-btn btn-delete" onclick="deleteGuest(${guest.id})"><i class="fas fa-trash"></i> Apagar</button>
+                        </div>
+                    </div>
+                `;
+            }
+            document.getElementById('guestsList').innerHTML = guestsHtml;
+        }
+        
+        function sendWhatsApp(name, code, phone) {
+            if (!phone) { alert('Convidado não tem telefone cadastrado!'); return; }
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const event = events.find(e => e.id === eventId);
+            const message = `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n           💛 CONVITE ESPECIAL 💛\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"O amor é paciente, o amor é bondoso."\n1 Coríntios 13:4-7\n\nOlá ${name},\n\nVocê foi convidado(a) para:\n📅 DATA: ${new Date(event.event_date).toLocaleDateString()}\n⏰ HORÁRIO: ${event.event_time}\n📍 LOCAL: ${event.location}\n\n🔑 SEU CÓDIGO: ${code}\n\n🎟️ LINK: ${window.location.origin}/validate.html?code=${code}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n    Aguardamos sua presença! ♥`;
+            const encoded = encodeURIComponent(message);
+            let cleanPhone = phone.replace(/\D/g, '');
+            if (cleanPhone.startsWith('0')) cleanPhone = cleanPhone.substring(1);
+            if (!cleanPhone.startsWith('244')) cleanPhone = '244' + cleanPhone;
+            window.open(`https://wa.me/${cleanPhone}?text=${encoded}`, '_blank');
+        }
+        
+        function copyCode(code) { 
+            navigator.clipboard.writeText(code); 
+            alert('✅ Código copiado: ' + code); 
+        }
+        
+        function deleteGuest(guestId) {
+            if (confirm('Remover este convidado?')) {
+                let guests = JSON.parse(localStorage.getItem('guests') || '[]');
+                guests = guests.filter(g => g.id !== guestId);
+                localStorage.setItem('guests', JSON.stringify(guests));
+                loadGuests();
+            }
+        }
+        
+        document.getElementById('addGuestForm')?.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('guestName').value;
+            if (!name) { alert('Nome é obrigatório'); return; }
+            const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+            const newGuest = {
+                id: Date.now(),
+                event_id: eventId,
+                name: name,
+                email: document.getElementById('guestEmail').value,
+                phone: document.getElementById('guestPhone').value,
+                invitation_code: 'INV-' + Math.random().toString(36).substr(2, 8).toUpperCase(),
+                status: 'pending',
+                created_at: new Date().toISOString()
+            };
+            guests.push(newGuest);
+            localStorage.setItem('guests', JSON.stringify(guests));
+            document.getElementById('guestName').value = '';
+            document.getElementById('guestEmail').value = '';
+            document.getElementById('guestPhone').value = '';
+            loadGuests();
+            alert('Convidado adicionado!');
+        });
+        
+        document.getElementById('searchInput')?.addEventListener('input', function() {
+            const search = this.value.toLowerCase();
+            const items = document.querySelectorAll('.guest-item');
+            items.forEach(item => {
+                const name = item.getAttribute('data-name') || '';
+                const code = item.getAttribute('data-code') || '';
+                item.style.display = (name.includes(search) || code.includes(search)) ? 'block' : 'none';
+            });
+        });
+        
+        loadEventAndGuests();
+    </script>
+</body>
+</html>

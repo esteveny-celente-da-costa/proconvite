@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Meus Eventos - Convite Esteveny</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #f5f0e8 0%, #e8e0d0 100%); font-family: 'Segoe UI', sans-serif; }
+        .navbar { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 12px 0; }
+        .navbar-brand { color: white !important; font-size: 1.3rem; font-weight: 700; }
+        .navbar-brand i { color: #e94560; margin-right: 8px; }
+        .nav-link { color: rgba(255,255,255,0.85) !important; padding: 8px 16px !important; border-radius: 30px; }
+        .nav-link:hover { background: rgba(233,69,96,0.2); color: #e94560 !important; }
+        .container-custom { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .stats-banner { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 20px; padding: 20px; margin-bottom: 24px; color: white; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; text-align: center; }
+        .stat-item { background: rgba(255,255,255,0.15); border-radius: 16px; padding: 12px; }
+        .stat-number { font-size: 1.5rem; font-weight: 700; }
+        .stat-label { font-size: 0.7rem; }
+        .event-card { background: white; border-radius: 20px; overflow: hidden; margin-bottom: 16px; border: 1px solid #f0f0f0; }
+        .event-header { padding: 16px; border-left: 4px solid #e94560; background: #faf9ff; }
+        .event-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+        .event-date { font-size: 0.75rem; color: #6c757d; display: flex; gap: 12px; flex-wrap: wrap; }
+        .event-badge { display: inline-flex; padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; }
+        .event-badge.today { background: #fef3c7; color: #d97706; }
+        .event-badge.upcoming { background: #dbeafe; color: #2563eb; }
+        .event-badge.past { background: #f3f4f6; color: #6b7280; }
+        .event-stats { display: flex; gap: 15px; padding: 12px 16px; background: #f9fafb; }
+        .event-stat { flex: 1; text-align: center; }
+        .event-stat-number { font-size: 1.1rem; font-weight: 700; }
+        .event-stat-label { font-size: 0.65rem; color: #6c757d; }
+        .event-actions { display: flex; gap: 8px; padding: 12px 16px; background: white; flex-wrap: wrap; }
+        .action-btn { flex: 1; padding: 8px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 500; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; border: none; }
+        .btn-guests { background: #eef2ff; color: #4f46e5; }
+        .btn-qr { background: #ecfdf5; color: #059669; }
+        .btn-verify { background: #fef3c7; color: #d97706; }
+        .btn-delete { background: #fee2e2; color: #dc2626; }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; background: white; border: 1px solid #e5e7eb; padding: 10px 20px; border-radius: 12px; color: #374151; text-decoration: none; margin-bottom: 20px; }
+        .btn-event { background: linear-gradient(135deg, #e94560 0%, #533483 100%); border: none; padding: 10px 20px; border-radius: 30px; color: white; text-decoration: none; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+        .empty-state { text-align: center; padding: 60px 20px; background: white; border-radius: 20px; }
+        .empty-state i { font-size: 64px; color: #d1d5db; margin-bottom: 20px; }
+        @media (max-width: 768px) { .container-custom { padding: 15px; } .stats-grid { gap: 10px; } .stat-number { font-size: 1.2rem; } }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container">
+        <a class="navbar-brand" href="dashboard.html"><i class="fas fa-envelope-open-text"></i> Convite Esteveny</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="create-event.html">Criar Evento</a></li>
+                <li class="nav-item"><a class="nav-link" href="events.html">Meus Eventos</a></li>
+                <li class="nav-item"><a class="nav-link" href="#" id="logoutLink">Sair</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-custom">
+    <a href="dashboard.html" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar</a>
+
+    <div class="stats-banner">
+        <div class="stats-grid">
+            <div class="stat-item"><div class="stat-number" id="totalEvents">0</div><div class="stat-label">Eventos</div></div>
+            <div class="stat-item"><div class="stat-number" id="totalGuests">0</div><div class="stat-label">Convidados</div></div>
+            <div class="stat-item"><div class="stat-number" id="confirmedGuests">0</div><div class="stat-label">Confirmados</div></div>
+        </div>
+    </div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h4 style="margin: 0;"><i class="fas fa-calendar-alt" style="color: #e94560;"></i> Meus Eventos</h4>
+        <a href="create-event.html" class="btn-event"><i class="fas fa-plus"></i> Novo Evento</a>
+    </div>
+
+    <div id="eventsList"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Verificar se está logado
+    var currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+        window.location.href = 'index.html';
+    }
+
+    // Logout
+    document.getElementById('logoutLink').addEventListener('click', function(e) {
+        e.preventDefault();
+        localStorage.removeItem('currentUser');
+        window.location.href = 'index.html';
+    });
+
+    // Função para carregar eventos
+    function loadEvents() {
+        var events = JSON.parse(localStorage.getItem('events') || '[]');
+        var guests = JSON.parse(localStorage.getItem('guests') || '[]');
+        
+        var userEvents = [];
+        for (var i = 0; i < events.length; i++) {
+            if (events[i].created_by === currentUser.id) {
+                userEvents.push(events[i]);
+            }
+        }
+        
+        var userGuests = [];
+        for (var i = 0; i < guests.length; i++) {
+            for (var j = 0; j < events.length; j++) {
+                if (guests[i].event_id === events[j].id && events[j].created_by === currentUser.id) {
+                    userGuests.push(guests[i]);
+                    break;
+                }
+            }
+        }
+        
+        var confirmed = 0;
+        for (var i = 0; i < userGuests.length; i++) {
+            if (userGuests[i].status === 'confirmed') confirmed++;
+        }
+        
+        document.getElementById('totalEvents').innerText = userEvents.length;
+        document.getElementById('totalGuests').innerText = userGuests.length;
+        document.getElementById('confirmedGuests').innerText = confirmed;
+        
+        if (userEvents.length === 0) {
+            document.getElementById('eventsList').innerHTML = '<div class="empty-state"><i class="fas fa-calendar-times"></i><h5>Nenhum evento encontrado</h5><a href="create-event.html" class="btn-event mt-3" style="display: inline-block;">Criar Primeiro Evento</a></div>';
+            return;
+        }
+        
+        var html = '';
+        for (var i = 0; i < userEvents.length; i++) {
+            var event = userEvents[i];
+            var eventDate = new Date(event.event_date);
+            var today = new Date();
+            today.setHours(0,0,0,0);
+            var diff = Math.floor((eventDate - today) / (1000*60*60*24));
+            
+            var eventGuests = [];
+            for (var j = 0; j < guests.length; j++) {
+                if (guests[j].event_id === event.id) {
+                    eventGuests.push(guests[j]);
+                }
+            }
+            
+            var confirmedCount = 0;
+            var pendingCount = 0;
+            for (var j = 0; j < eventGuests.length; j++) {
+                if (eventGuests[j].status === 'confirmed') confirmedCount++;
+                if (eventGuests[j].status === 'pending') pendingCount++;
+            }
+            
+            var badgeClass = 'past';
+            var badgeText = 'Encerrado';
+            if (diff === 0) {
+                badgeClass = 'today';
+                badgeText = 'Hoje!';
+            } else if (diff > 0) {
+                badgeClass = 'upcoming';
+                badgeText = diff + ' dias';
+            }
+            
+            html += '<div class="event-card">';
+            html += '<div class="event-header">';
+            html += '<div class="event-title">' + event.title + '</div>';
+            html += '<div class="event-date">';
+            html += '<span><i class="fas fa-calendar"></i> ' + new Date(event.event_date).toLocaleDateString() + '</span>';
+            html += '<span><i class="fas fa-clock"></i> ' + event.event_time + '</span>';
+            html += '<span><i class="fas fa-map-marker-alt"></i> ' + event.location + '</span>';
+            html += '<span class="event-badge ' + badgeClass + '">' + badgeText + '</span>';
+            html += '</div></div>';
+            html += '<div class="event-stats">';
+            html += '<div class="event-stat"><div class="event-stat-number">' + eventGuests.length + '</div><div class="event-stat-label">Convidados</div></div>';
+            html += '<div class="event-stat"><div class="event-stat-number">' + confirmedCount + '</div><div class="event-stat-label">Confirmados</div></div>';
+            html += '<div class="event-stat"><div class="event-stat-number">' + pendingCount + '</div><div class="event-stat-label">Pendentes</div></div>';
+            html += '</div>';
+            html += '<div class="event-actions">';
+            html += '<a href="guests.html?event_id=' + event.id + '" class="action-btn btn-guests"><i class="fas fa-users"></i> Convidados</a>';
+            html += '<a href="#" class="action-btn btn-qr" onclick="generateQRCodes(' + event.id + '); return false;"><i class="fas fa-qrcode"></i> QR Codes</a>';
+            html += '<a href="verify.html?event_id=' + event.id + '" class="action-btn btn-verify"><i class="fas fa-check-circle"></i> Verificar</a>';
+            html += '<a href="#" class="action-btn btn-delete" onclick="deleteEvent(' + event.id + '); return false;"><i class="fas fa-trash"></i> Excluir</a>';
+            html += '</div></div>';
+        }
+        document.getElementById('eventsList').innerHTML = html;
+    }
+    
+    // Função para gerar QR Codes
+    function generateQRCodes(eventId) {
+        var guests = JSON.parse(localStorage.getItem('guests') || '[]');
+        var events = JSON.parse(localStorage.getItem('events') || '[]');
+        var event = null;
+        for (var i = 0; i < events.length; i++) {
+            if (events[i].id === eventId) {
+                event = events[i];
+                break;
+            }
+        }
+        
+        var eventGuests = [];
+        for (var i = 0; i < guests.length; i++) {
+            if (guests[i].event_id === eventId) {
+                eventGuests.push(guests[i]);
+            }
+        }
+        
+        if (eventGuests.length === 0) {
+            alert('Nenhum convidado para gerar QR Codes');
+            return;
+        }
+        
+        var qrHtml = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>QR Codes</title><style>';
+        qrHtml += 'body{font-family:Arial;padding:20px;text-align:center}.qr-card{display:inline-block;width:280px;margin:15px;border:1px solid #ddd;padding:15px;border-radius:10px}';
+        qrHtml += '.qr-card img{width:150px;height:150px}@media print{.no-print{display:none}}</style></head><body>';
+        qrHtml += '<div class="no-print"><h2>QR Codes - ' + event.title + '</h2><button onclick="window.print()">Imprimir</button> ';
+        qrHtml += '<button onclick="window.close()">Fechar</button><hr></div>';
+        
+        for (var i = 0; i < eventGuests.length; i++) {
+            var guest = eventGuests[i];
+            var url = window.location.origin + '/validate.html?code=' + guest.invitation_code;
+            var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=' + encodeURIComponent(url);
+            qrHtml += '<div class="qr-card"><strong>' + guest.name + '</strong><br><img src="' + qrUrl + '"><br><small>Código: ' + guest.invitation_code + '</small></div>';
+        }
+        qrHtml += '</body></html>';
+        
+        var win = window.open();
+        win.document.write(qrHtml);
+        win.document.close();
+    }
+    
+    // Função para excluir evento
+    function deleteEvent(eventId) {
+        if (confirm('Tem certeza que deseja excluir este evento e todos os convidados?')) {
+            var events = JSON.parse(localStorage.getItem('events') || '[]');
+            var guests = JSON.parse(localStorage.getItem('guests') || '[]');
+            
+            var newEvents = [];
+            for (var i = 0; i < events.length; i++) {
+                if (events[i].id !== eventId) {
+                    newEvents.push(events[i]);
+                }
+            }
+            
+            var newGuests = [];
+            for (var i = 0; i < guests.length; i++) {
+                if (guests[i].event_id !== eventId) {
+                    newGuests.push(guests[i]);
+                }
+            }
+            
+            localStorage.setItem('events', JSON.stringify(newEvents));
+            localStorage.setItem('guests', JSON.stringify(newGuests));
+            loadEvents();
+            alert('Evento excluído com sucesso!');
+        }
+    }
+    
+    // Carregar eventos ao iniciar
+    loadEvents();
+</script>
+</body>
+</html>

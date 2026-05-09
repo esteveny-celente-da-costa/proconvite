@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Verificador de QR Code - Convite Esteveny</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .verify-container { max-width: 600px; margin: 0 auto; }
+        .event-header { text-align: center; margin-bottom: 20px; color: white; }
+        .card-modern { background: white; border-radius: 20px; padding: 20px; margin-bottom: 16px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: white; border-radius: 16px; padding: 15px; text-align: center; }
+        .btn-scan { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px; border-radius: 12px; width: 100%; font-weight: 600; border: none; }
+        .result-card { border-radius: 20px; padding: 20px; margin-bottom: 16px; animation: slideIn 0.3s ease; }
+        .result-success { background: #d4edda; border-left: 4px solid #28a745; }
+        .result-danger { background: #f8d7da; border-left: 4px solid #dc3545; }
+        .result-warning { background: #fff3cd; border-left: 4px solid #ffc107; }
+        .guest-info { background: #f8f9fa; border-radius: 12px; padding: 15px; margin-top: 15px; }
+        .checkin-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-back { display: block; text-align: center; background: rgba(255,255,255,0.2); color: white; padding: 12px; border-radius: 12px; text-decoration: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="verify-container">
+        <div class="event-header"><h2><i class="fas fa-qrcode"></i> Verificador de Convites</h2><div id="eventTitle"></div></div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="card-modern">
+            <div style="text-align: center; margin-bottom: 15px;"><i class="fas fa-camera" style="font-size: 2rem; color: #667eea;"></i><h5>Escaneie o QR Code</h5></div>
+            <div id="qr-reader" style="width: 100%; max-width: 300px; margin: 0 auto; display: none;"></div>
+            <button id="startScanBtn" class="btn-scan"><i class="fas fa-camera"></i> Iniciar Scanner</button>
+            <form id="verifyForm" class="mt-3"><div class="input-group"><input type="text" id="codeInput" class="form-control" placeholder="Digite o código"><button type="submit" class="btn btn-primary">Verificar</button></div></form>
+        </div>
+
+        <div id="resultArea"></div>
+        <div class="card-modern"><h6><i class="fas fa-history"></i> Últimas Entradas</h6><div id="checkinsList"></div></div>
+        <a href="events.html" class="btn-back">Voltar para Eventos</a>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html';
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const eventId = parseInt(urlParams.get('event_id'));
+        let html5QrCode = null;
+        
+        function loadEvent() {
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const event = events.find(e => e.id === eventId);
+            if (!event) { window.location.href = 'events.html'; return; }
+            document.getElementById('eventTitle').innerHTML = `<p>${event.title} • ${new Date(event.event_date).toLocaleDateString()}</p>`;
+            
+            const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+            const eventGuests = guests.filter(g => g.event_id === eventId);
+            const checkins = JSON.parse(localStorage.getItem('checkins') || '[]');
+            const todayCheckins = checkins.filter(c => { const guest = eventGuests.find(g => g.id === c.guest_id); return guest && new Date(c.checkin_time).toDateString() === new Date().toDateString(); }).length;
+            document.getElementById('statsGrid').innerHTML = `<div class="stat-card"><div class="stat-number">${eventGuests.length}</div><div class="stat-label">Total</div></div><div class="stat-card"><div class="stat-number">${todayCheckins}</div><div class="stat-label">Validados Hoje</div></div>`;
+            loadCheckins();
+        }
+        
+        function loadCheckins() {
+            const checkins = JSON.parse(localStorage.getItem('checkins') || '[]');
+            const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+            const eventCheckins = checkins.filter(c => { const guest = guests.find(g => g.id === c.guest_id); return guest && guest.event_id === eventId; }).reverse().slice(0, 20);
+            const html = eventCheckins.map(c => { const guest = guests.find(g => g.id === c.guest_id); return `<div class="checkin-item"><div><strong>${guest?.name}</strong><br><small>${guest?.invitation_code}</small></div><div><i class="fas fa-clock"></i> ${new Date(c.checkin_time).toLocaleTimeString()}</div></div>`; }).join('');
+            document.getElementById('checkinsList').innerHTML = html || '<div class="text-center py-4 text-muted">Nenhuma entrada registrada</div>';
+        }
+        
+        function verifyCode(code) {
+            const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+            const guest = guests.find(g => g.invitation_code === code && g.event_id === eventId);
+            if (!guest) { document.getElementById('resultArea').innerHTML = `<div class="result-card result-danger"><div class="text-center"><i class="fas fa-times-circle" style="font-size: 2rem;"></i><h5>❌ CÓDIGO INVÁLIDO!</h5></div></div>`; return; }
+            
+            const checkins = JSON.parse(localStorage.getItem('checkins') || '[]');
+            const alreadyChecked = checkins.some(c => c.guest_id === guest.id && new Date(c.checkin_time).toDateString() === new Date().toDateString());
+            
+            if (alreadyChecked) {
+                document.getElementById('resultArea').innerHTML = `<div class="result-card result-warning"><div class="text-center"><i class="fas fa-exclamation-triangle" style="font-size: 2rem;"></i><h5>⚠️ CONVIDADO JÁ VALIDADO!</h5></div><div class="guest-info"><div><strong>${guest.name}</strong><br><small>Código: ${guest.invitation_code}</small></div></div></div>`;
+            } else {
+                checkins.push({ id: Date.now(), guest_id: guest.id, checkin_time: new Date().toISOString(), verified_by: currentUser.id });
+                localStorage.setItem('checkins', JSON.stringify(checkins));
+                let guestsUpdated = JSON.parse(localStorage.getItem('guests') || '[]');
+                const guestIndex = guestsUpdated.findIndex(g => g.id === guest.id);
+                if (guestIndex !== -1) guestsUpdated[guestIndex].status = 'confirmed';
+                localStorage.setItem('guests', JSON.stringify(guestsUpdated));
+                document.getElementById('resultArea').innerHTML = `<div class="result-card result-success"><div class="text-center"><i class="fas fa-check-circle" style="font-size: 2rem; color: #28a745;"></i><h5>✅ ENTRADA AUTORIZADA!</h5></div><div class="guest-info"><div><strong>${guest.name}</strong><br><small>Código: ${guest.invitation_code}</small></div><div class="text-success mt-2">Entrada registrada às ${new Date().toLocaleTimeString()}</div></div></div>`;
+                loadCheckins();
+                if (navigator.vibrate) navigator.vibrate(200);
+            }
+        }
+        
+        document.getElementById('verifyForm')?.addEventListener('submit', function(e) { e.preventDefault(); const code = document.getElementById('codeInput').value.trim(); if (code) verifyCode(code); });
+        
+        document.getElementById('startScanBtn')?.addEventListener('click', function() {
+            const qrReaderDiv = document.getElementById('qr-reader');
+            qrReaderDiv.style.display = 'block'; this.style.display = 'none';
+            html5QrCode = new Html5Qrcode("qr-reader");
+            html5QrCode.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 }, (decodedText) => { document.getElementById('codeInput').value = decodedText; verifyCode(decodedText); html5QrCode.stop(); qrReaderDiv.style.display = 'none'; document.getElementById('startScanBtn').style.display = 'block'; }).catch(err => { alert('Erro ao acessar câmera'); qrReaderDiv.style.display = 'none'; document.getElementById('startScanBtn').style.display = 'block'; });
+        });
+        
+        loadEvent();
+    </script>
+</body>
+</html>

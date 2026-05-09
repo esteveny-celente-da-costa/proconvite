@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Convite - Esteveny</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: linear-gradient(135deg, #c9b28b 0%, #9b7b4c 100%); min-height: 100vh; font-family: 'Cormorant Garamond', serif; padding: 16px; }
+        .invitation-container { max-width: 550px; margin: 0 auto; }
+        .invitation-card { background: #FFFDF7; border-radius: 2px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.25); position: relative; }
+        .gold-border { position: absolute; top: 15px; left: 15px; right: 15px; bottom: 15px; border: 1px solid rgba(212,175,55,0.4); pointer-events: none; }
+        .header { text-align: center; padding: 35px 30px 25px; border-bottom: 1px solid #F0E0C0; }
+        .floral-icon { font-size: 16px; color: #D4AF37; letter-spacing: 8px; margin-bottom: 15px; }
+        .verse { font-style: italic; color: #9B7B4C; font-size: 12px; }
+        .couple-name { font-size: 32px; font-weight: 600; color: #8B5A2B; font-family: 'Playfair Display', serif; }
+        .couple-amp { font-size: 36px; color: #D4AF37; margin: 0 8px; }
+        .gold-line { width: 60px; height: 1px; background: #D4AF37; margin: 12px auto; }
+        .content { padding: 25px 30px 20px; }
+        .invite-text { font-size: 14px; color: #8B5A2B; letter-spacing: 2px; text-align: center; }
+        .event-details { background: #FEFAF2; padding: 18px 20px; margin: 15px 0; border: 1px solid #F5E8D4; }
+        .event-title { font-size: 18px; font-weight: 600; color: #D4AF37; text-align: center; font-family: 'Playfair Display', serif; }
+        .detail-row { display: flex; align-items: center; justify-content: center; margin: 10px 0; }
+        .detail-icon { width: 28px; height: 28px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px; border: 1px solid #F0E0C0; }
+        .detail-icon i { font-size: 12px; color: #D4AF37; }
+        .message { font-style: italic; color: #9B7B4C; margin: 20px 0; text-align: center; border-top: 1px dashed #F0E0C0; border-bottom: 1px dashed #F0E0C0; padding: 12px 0; }
+        .qr-section { display: flex; justify-content: space-between; align-items: center; background: #FEFAF2; padding: 15px 20px; margin: 15px 0; border: 1px solid #F5E8D4; gap: 15px; }
+        .qr-code img { width: 85px; height: 85px; background: white; padding: 4px; }
+        .code-value { font-family: monospace; font-size: 15px; font-weight: bold; color: #8B5A2B; background: white; padding: 5px 12px; border-radius: 25px; display: inline-block; border: 1px solid #F0E0C0; cursor: pointer; }
+        .guest-name { text-align: center; margin-top: 15px; padding-top: 12px; border-top: 1px solid #F0E0C0; }
+        .footer { background: #FEFAF2; padding: 12px; text-align: center; font-size: 9px; color: #9B7B4C; }
+        
+        /* Botões pequenos e elegantes */
+        .action-buttons { display: flex; justify-content: center; gap: 12px; margin-top: 15px; margin-bottom: 10px; }
+        .small-btn { padding: 6px 16px; border-radius: 30px; font-size: 12px; font-weight: 500; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-family: 'Segoe UI', sans-serif; }
+        .btn-save { background: #D4AF37; color: #5D3A1A; }
+        .btn-share { background: #25D366; color: white; }
+        .btn-save:hover, .btn-share:hover { transform: translateY(-2px); }
+        
+        .toast-notification { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: white; padding: 10px 20px; border-radius: 50px; font-size: 13px; animation: fadeOut 2s forwards; z-index: 9999; }
+        @keyframes fadeOut { 0% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+        .loading-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999; }
+        .loading-content { background: white; padding: 20px 30px; border-radius: 20px; text-align: center; }
+        .loading-spinner { width: 40px; height: 40px; border: 3px solid #f3f3f3; border-top: 3px solid #D4AF37; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        @media (max-width: 550px) {
+            body { padding: 12px; }
+            .couple-name { font-size: 24px; }
+            .couple-amp { font-size: 28px; }
+            .qr-section { flex-direction: column; text-align: center; }
+            .action-buttons { flex-direction: column; align-items: center; }
+            .small-btn { width: 80%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="invitation-container">
+    <div class="invitation-card" id="inviteCard">
+        <div class="gold-border"></div>
+        <div class="header">
+            <div class="floral-icon"><i class="fas fa-leaf"></i> <i class="fas fa-feather-alt"></i> <i class="fas fa-leaf"></i></div>
+            <div class="verse">"O amor é paciente, o amor é bondoso.<br>Tudo sofre, tudo crê, tudo espera, tudo suporta."<br>1 Coríntios 13:4-7</div>
+            <div class="gold-line"></div>
+            <div><span class="couple-name">Isaac Sofécia</span><span class="couple-amp">&</span><span class="couple-name">Juliana Leão</span></div>
+            <div class="gold-line"></div>
+            <div class="small">Com a benção de seus padrinhos<br><strong>Fátima Leão</strong> e <strong>Urbano Taka</strong></div>
+        </div>
+        <div class="content">
+            <div class="invite-text">✧ CONVIDAM PARA O COPO DA ÁGUA ✧</div>
+            <div class="event-details" id="eventDetails"></div>
+            <div class="message"><i class="fas fa-heart" style="color:#D4AF37;"></i> "Duas almas, dois caminhos, um só destino" <i class="fas fa-heart" style="color:#D4AF37;"></i><br>Venha fazer parte deste momento inesquecível.</div>
+            <div class="qr-section">
+                <div class="qr-code"><img id="qrImage" src="" alt="QR Code"></div>
+                <div><div class="small text-uppercase" style="color:#D4AF37">SEU CÓDIGO</div><div class="code-value" id="invitationCode" onclick="copyCode()">---</div></div>
+            </div>
+            <div class="guest-name"><i class="fas fa-user-check"></i> Convidado(a): <strong id="guestName">---</strong></div>
+        </div>
+        <div class="footer"><p>✨ Este convite é pessoal e intransferível ✨<br>© 2026 Convite Esteveny</p></div>
+    </div>
+    <div class="action-buttons">
+        <button class="small-btn btn-save" onclick="downloadAsImage()"><i class="fas fa-download"></i> Salvar Imagem</button>
+        <button class="small-btn btn-share" onclick="shareViaWhatsApp()"><i class="fab fa-whatsapp"></i> Compartilhar</button>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const code = urlParams.get('code');
+    let currentGuest = null;
+    let currentEvent = null;
+    
+    function loadInvitation() {
+        const guests = JSON.parse(localStorage.getItem('guests') || '[]');
+        const events = JSON.parse(localStorage.getItem('events') || '[]');
+        const guest = guests.find(g => g.invitation_code === code);
+        if (!guest) { document.getElementById('inviteCard').innerHTML = '<div class="text-center p-5"><i class="fas fa-times-circle fa-3x text-danger"></i><h3>Convite não encontrado!</h3></div>'; return; }
+        currentGuest = guest;
+        currentEvent = events.find(e => e.id === guest.event_id);
+        if (!currentEvent) return;
+        document.getElementById('guestName').innerHTML = guest.name;
+        document.getElementById('invitationCode').innerHTML = guest.invitation_code;
+        const dataFormatada = new Date(currentEvent.event_date).toLocaleDateString('pt-BR');
+        document.getElementById('eventDetails').innerHTML = '<div class="event-title">' + (currentEvent.title || 'Salão Victória') + '</div>' +
+            '<div class="detail-row"><div class="detail-icon"><i class="fas fa-calendar-alt"></i></div><div>' + dataFormatada + '</div></div>' +
+            '<div class="detail-row"><div class="detail-icon"><i class="fas fa-clock"></i></div><div>' + currentEvent.event_time + '</div></div>' +
+            '<div class="detail-row"><div class="detail-icon"><i class="fas fa-map-marker-alt"></i></div><div>' + currentEvent.location + '</div></div>';
+        const validateUrl = window.location.origin + '/validate.html?code=' + guest.invitation_code;
+        document.getElementById('qrImage').src = 'https://api.qrserver.com/v1/create-qr-code/?size=130x130&data=' + encodeURIComponent(validateUrl);
+    }
+    
+    function copyCode() { const code = document.getElementById('invitationCode').innerText; navigator.clipboard.writeText(code); showToast('✅ Código copiado: ' + code); }
+    function showToast(msg) { const toast = document.createElement('div'); toast.className = 'toast-notification'; toast.textContent = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 2000); }
+    function showLoading() { const overlay = document.createElement('div'); overlay.id = 'loadingOverlay'; overlay.className = 'loading-overlay'; overlay.innerHTML = '<div class="loading-content"><div class="loading-spinner"></div><p>Gerando imagem...</p></div>'; document.body.appendChild(overlay); }
+    function hideLoading() { const overlay = document.getElementById('loadingOverlay'); if (overlay) overlay.remove(); }
+    
+    async function downloadAsImage() {
+        if (!currentGuest) { showToast('❌ Convite não carregado'); return; }
+        showLoading();
+        try {
+            await new Promise(r => setTimeout(r, 200));
+            const canvas = await html2canvas(document.getElementById('inviteCard'), { scale: 3, backgroundColor: '#FFFDF7', useCORS: true });
+            const link = document.createElement('a');
+            link.download = 'convite_' + currentGuest.invitation_code + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            hideLoading();
+            showToast('✅ Imagem salva!');
+        } catch(e) { hideLoading(); showToast('❌ Erro ao salvar'); }
+    }
+    
+    function shareViaWhatsApp() {
+        if (!currentGuest) return;
+        const msg = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💛 CONVITE ESPECIAL 💛\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nOlá! Recebi um convite.\n\n📅 DATA: ' + new Date(currentEvent.event_date).toLocaleDateString() + '\n⏰ HORÁRIO: ' + currentEvent.event_time + '\n📍 LOCAL: ' + currentEvent.location + '\n\n🔑 MEU CÓDIGO: ' + currentGuest.invitation_code + '\n\n🎟️ LINK: ' + window.location.origin + '/validate.html?code=' + currentGuest.invitation_code;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+        showToast('📱 WhatsApp aberto!');
+    }
+    
+    loadInvitation();
+</script>
+</body>
+</html>

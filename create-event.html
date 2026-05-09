@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Criar Evento - Convite Esteveny</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f0e8 0%, #e8e0d0 100%);
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 15px 0;
+        }
+        .navbar-brand { color: white !important; font-size: 1.5rem; font-weight: 700; }
+        .navbar-brand i { color: #e94560; margin-right: 8px; }
+        .nav-link { color: rgba(255,255,255,0.85) !important; padding: 8px 18px !important; border-radius: 30px; }
+        .nav-link:hover { background: rgba(233,69,96,0.2); color: #e94560 !important; }
+        .card-modern {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-control-custom {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        .form-control-custom:focus {
+            border-color: #e94560;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+        }
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #e94560 0%, #533483 100%);
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            width: 100%;
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            padding: 10px 20px;
+            border-radius: 12px;
+            color: #374151;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        .form-label { font-weight: 600; margin-bottom: 8px; color: #1a1a2e; }
+        .required { color: #e94560; margin-left: 4px; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg">
+        <div class="container">
+            <a class="navbar-brand" href="dashboard.html"><i class="fas fa-envelope-open-text"></i> Convite Esteveny</a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="dashboard.html">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="create-event.html">Criar Evento</a></li>
+                    <li class="nav-item"><a class="nav-link" href="events.html">Meus Eventos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="logout()">Sair</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <a href="dashboard.html" class="btn-back"><i class="fas fa-arrow-left"></i> Voltar</a>
+        
+        <div class="card-modern">
+            <div class="text-center mb-4">
+                <div style="background: linear-gradient(135deg, #e9456020 0%, #53348320 100%); width: 70px; height: 70px; border-radius: 35px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;">
+                    <i class="fas fa-calendar-plus" style="font-size: 2rem; color: #e94560;"></i>
+                </div>
+                <h3 style="font-weight: 700;">Criar Novo Evento</h3>
+                <p class="text-muted">Preencha os dados do seu evento</p>
+            </div>
+
+            <form id="createEventForm">
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-tag"></i> Título do Evento <span class="required">*</span></label>
+                    <input type="text" id="eventTitle" class="form-control-custom" placeholder="Ex: Casamento, Aniversário..." required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-align-left"></i> Descrição</label>
+                    <textarea id="eventDesc" class="form-control-custom" rows="3" placeholder="Detalhes do evento..."></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><i class="fas fa-calendar"></i> Data <span class="required">*</span></label>
+                        <input type="date" id="eventDate" class="form-control-custom" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><i class="fas fa-clock"></i> Horário <span class="required">*</span></label>
+                        <input type="time" id="eventTime" class="form-control-custom" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><i class="fas fa-map-marker-alt"></i> Local <span class="required">*</span></label>
+                    <input type="text" id="eventLocation" class="form-control-custom" placeholder="Ex: Salão Victória, Viana - Luanda" required>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-users"></i> Máximo de Convidados</label>
+                    <input type="number" id="maxGuests" class="form-control-custom" value="100" min="1">
+                </div>
+                <button type="submit" class="btn-primary-custom"><i class="fas fa-save"></i> Criar Evento</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) window.location.href = 'index.html';
+        
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'index.html'; }
+        
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('eventDate').min = tomorrow.toISOString().split('T')[0];
+        document.getElementById('eventDate').value = tomorrow.toISOString().split('T')[0];
+        document.getElementById('eventTime').value = '19:00';
+        
+        document.getElementById('createEventForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const events = JSON.parse(localStorage.getItem('events') || '[]');
+            const newEvent = {
+                id: Date.now(),
+                title: document.getElementById('eventTitle').value,
+                description: document.getElementById('eventDesc').value,
+                event_date: document.getElementById('eventDate').value,
+                event_time: document.getElementById('eventTime').value,
+                location: document.getElementById('eventLocation').value,
+                max_guests: parseInt(document.getElementById('maxGuests').value),
+                created_by: currentUser.id,
+                created_at: new Date().toISOString()
+            };
+            events.push(newEvent);
+            localStorage.setItem('events', JSON.stringify(events));
+            alert('🎉 Evento criado com sucesso!');
+            window.location.href = `guests.html?event_id=${newEvent.id}`;
+        });
+    </script>
+</body>
+</html>
